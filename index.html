@@ -874,8 +874,8 @@
   window.addEventListener('touchend', () => dragged = null)
 
   function setMouse(clientX, clientY) {
-   mouseX = (clientX / window.innerWidth) * 2 - 1
-   mouseY = -(clientY / window.innerHeight) * 2 + 1
+   mouse.x = (clientX / window.innerWidth) * 2 - 1
+   mouse.y = -(clientY / window.innerHeight) * 2 + 1
 
    mouseX = mouse.x
    mouseY = mouse.y
@@ -892,10 +892,10 @@
 
    if (hits.length) {
     dragged = hits[0].object
-    while (dragged.parent !== scene) dragged = drragged.parent
+    while (dragged.parent !== scene) dragged = dragged.parent
     dragPlane.constant = -dragged.position.z
     lastPos.copy(dragged.position)
-    returntrue
+    return true
    }
    return false
   }
@@ -906,8 +906,8 @@
    if (!dragged) return
    ray.setFromCamera(mouse, camera)
    dragPlane.constant = -dragged.position.z
-   ray.ray.intersectObjects(dragPlane, hitPoint)
-   dragged.userData.vel.copy(hitPoint).sub(lasPos)
+   ray.ray.intersectPlane(dragPlane, hitPoint)
+   dragged.userData.vel.copy(hitPoint).sub(lastPos)
    dragged.position.copy(hitPoint)
    lastPos.copy(hitPoint)
   }
@@ -929,7 +929,7 @@
   }
 
   window.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY))
-  window.addEventListener('mousemove', (e) => MoveDrag(e.clientX, e.clientY))
+  window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY))
   window.addEventListener('mouseup', (e) => dragged = null)
 
   window.addEventListener('touchstart', (e) => {
@@ -958,6 +958,27 @@
    }
    requestAnimationFrame(step)
   }
+
+  function onScroll() {
+   const MaxScroll = document.body.scrollHeight - window.innerHeight
+   progress = maxScroll > 0 ? window.scrollY / maxScroll : 0
+   targetCamY = -progress * 62
+
+   const depth = Math.round(progress * 11000)
+   document.getElementById("depthKey").textContent = depth + "m"
+
+   const zoneIndex = Math.min(zones.length - 1, Math.floor(progress * zones.length))
+   document.getElementById("zoneText").textContent = zones[zoneIndex]
+
+   if (progress > 0.985 && !chestOpened) {
+    chestOpened = true
+    setTimeout(smoothReturnToTop, 1900)
+   }
+   if (progress < 0.5) chestOpened = false
+  }
+
+  window.addEventListener('scroll', onScroll)
+  onScroll()
 
   window.addEventListener('resize', () => {
    camera.aspect = window.innerWidth / window.innerHeight
