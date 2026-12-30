@@ -10,4 +10,4 @@ I'm rly proud of my recent changes, the site already looks 10x better.. except f
 - Added better lighting, making the sea animals look more 3D
 - Probably some other stuff I don't remember rn
 
-## hi
+<img width="377" height="431" alt="Screenshot 2026-12-27 181030" src="https://github.com/user-attachments/assets/62bd0372-debe-42ac-ad41-286e37c4a6ef" />
