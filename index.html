@@ -284,12 +284,12 @@
   for (let i = 0; i < 900; i++) {
    snowPositions[i * 3] = -26 + Math.random() * 52
    snowPositions[i * 3 + 1] = 9 - Math.random() * 82
-   snowPositions[i + 3 + 2] = -16 + Math.random() * 24
+   snowPositions[i * 3 + 2] = -16 + Math.random() * 24
   }
-  snowGeomtry.addAttribute("position", new THREE.BufferGeometry(snowPositions, 3))
+  snowGeometry.addAttribute("position", new THREE.BufferAttribute(snowPositions, 3))
 
   const snow = new THREE.Points(
-   snowGeomtry,
+   snowGeometry,
    new THREE.PointsMaterial({ color: "#dff6ff", size: 0.08, transparent: true, opacity: 0.7 })
   )
   scene.add(snow)
@@ -407,6 +407,8 @@
    jelly.position.set(x, y, z)
    jelly.scale.set(scale, scale, scale)
    jelly.userData = { homeY: y, mat: jellyMaterial, light: jellyLight, phase: Math.random() * 10 }
+   scene.add(jelly)
+   jellies.push(jelly)
   }
 
   for (let i = 0; i < 7; i++) makeJelly(-14 + i * 4.7, -41 - (i % 3) * 6.6, -6 + Math.random() * 8, 0.8 + Math.random() * 0.8)
@@ -604,14 +606,14 @@
    new THREE.MeshPhongMaterial({ color: "#7d6c4e", shininess: 10 })
   )
 
-  const floorpos = floor.geomtery.attributes.position
+  const floorPos = floor.geometry.attributes.position
 
   for (let i = 0; i < floorPos.count; i++) {
    const x = floorPos.getX(i)
-   const y = floorPos.getX(i)
-   floorPos.setZ(i, Math.sin(x * 0.32) * 0.85 + Math.cos(y * 0.46) * 0.65 + Math.random() * 0.22) // got ai to do this line
+   const y = floorPos.getY(i)
+   floorPos.setZ(i, Math.sin(x * 0.32) * 0.85 + Math.cos(y * 0.46) * 0.65 + Math.random() * 0.22)
   }
-  floor.geomtery.computeVertexNormals()
+  floor.geometry.computeVertexNormals()
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -68
   scene.add(floor)
@@ -623,7 +625,7 @@
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertextShader: `
+    vertexShader: `
    varying vec3 vWorld;
    void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -727,7 +729,7 @@
   chestBand2.position.x = 1.1
   chest.add(chestBand2)
 
-  const goldPile = new THREE.mesh(
+  const goldPile = new THREE.Mesh(
    new THREE.SphereBufferGeometry(1.35, 22, 16),
    chestGold
   )
@@ -835,44 +837,6 @@
 
   const cursorBubbles = []
 
-  window.addEventListener(('mousemove'), (e) => {
-   if (dragged || cursorBubbles.length > 40 || Math.random() > 0.35) return
-   setMouse(e)
-   const bubble = new THREE.Mesh(
-    new THREE.SphereBufferGeometry(0.05 + Math.random() * 0.1, 10, 10),
-    new THREE.MeshPhongMaterial({ color: "#ffffff", transparent: true, opacity: 0.45 })
-   )
-   bubble.position.set(mouse.x * 16, camera.position.y + mouse.y * 9, 0)
-   bubble.userData = { life: 0 }
-   scene.add(bubble)
-   cursorBubbles.push(bubble)
-  })
-
-  window.addEventListener(('touchstart'), (e) => {
-   setMouse(e.touches[0])
-   ray.setFromCamera(mouse, camera)
-   const hits = ray.intersectObjects(fishes, true)
-   if (hits.length) {
-    dragged = hits[0].object
-    while (dragged.parent !== scene) dragged = dragged.parent
-    lastPos.copy(dragged.position)
-   }
-  })
-
-  window.addEventListener('touchmove', (e) => {
-   if (!dragged) return
-   e.preventDefault()
-   setMouse(e.touches[0])
-   ray.setFromCamera(mouse, camera)
-   dragPlane.constant = -dragged.position.z
-   ray.ray.intersectPlane(dragPlane, hitPoint)
-   dragged.userData.vel.copy(hitPoint).sub(lastPos)
-   dragged.position.copy(hitPoint)
-   lastPos.copy(hitPoint)
-  }, { passive: false })
-
-  window.addEventListener('touchend', () => dragged = null)
-
   function setMouse(clientX, clientY) {
    mouse.x = (clientX / window.innerWidth) * 2 - 1
    mouse.y = -(clientY / window.innerHeight) * 2 + 1
@@ -882,7 +846,7 @@
 
    ray.setFromCamera(mouse, camera)
    dragPlane.constant = 0
-   ray.ray.intersectObjects(dragPlane, mouseWorld)
+   ray.ray.intersectPlane(dragPlane, mouseWorld)
   }
 
   function startDrag(clientX, clientY) {
@@ -946,7 +910,7 @@
   function smoothReturnToTop() {
    if (returning) return
    returning = true
-   const StartY = window.scrollY
+   const startY = window.scrollY
    const startTime = performance.now()
    const duration = 4200
    function step(now) {
@@ -960,7 +924,7 @@
   }
 
   function onScroll() {
-   const MaxScroll = document.body.scrollHeight - window.innerHeight
+   const maxScroll = document.body.scrollHeight - window.innerHeight
    progress = maxScroll > 0 ? window.scrollY / maxScroll : 0
    targetCamY = -progress * 62
 
