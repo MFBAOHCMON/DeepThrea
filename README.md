@@ -21,8 +21,10 @@ A scrollable 3D website where you can dive into the ocean
 
 Choose One:
 
-1. Visit the [Live Demo]()(recommended)
-2. Download the [Repo]() and run the index.html file
+1. Visit the [Live Demo](https://mfbaohcmon.github.io/DeepThrea/)(recommended)
+2. Download the [Repo](https://github.com/MFBAOHCMON/DeepThrea) and run the index.html file
+
+<img width="436" height="436" alt="Screenshot 2026-12-30 030502" src="https://github.com/user-attachments/assets/02424089-646f-4ce5-a463-7ef83667df40" />
 
 ## AI Disclosure
 - AI was used for planning this project, aswell as the other 12 of the Port Series.
