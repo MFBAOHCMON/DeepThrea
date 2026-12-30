@@ -746,38 +746,37 @@
   }
 
   const chestLid = new THREE.Group()
-chestLid.position.set(0, 1.6, -1.1)
-const lidMesh = new THREE.Mesh(
-new THREE.CylinderBufferGeometry(1.12, 1.12, 3.4, 20, 1, false, 0, Math.PI), 
-chestWood)
-lidMesh.rotation.z = Math.PI / 2
-lidMesh.rotation.y = Math.PI / 2
-lidMesh.position.set(0, 0, 1.1)
-chestLid.add(lidMesh)
+  chestLid.position.set(0, 1.6, -1.1)
+  const lidMesh = new THREE.Mesh(
+   new THREE.CylinderBufferGeometry(1.12, 1.12, 3.4, 20, 1, false, 0, Math.PI),
+   chestWood)
+  lidMesh.rotation.z = Math.PI / 2
+  lidMesh.rotation.y = Math.PI / 2
+  lidMesh.position.set(0, 0, 1.1)
+  chestLid.add(lidMesh)
 
-const lidBand1 = new THREE.Mesh(
-new THREE.BoxBufferGeometry(0.35, 0.18, 2.25), 
-chestGold)
-lidBand1.position.set(-1.1, 0.72, 1.1)
-chestLid.add(lidBand1)
+  const lidBand1 = new THREE.Mesh(
+   new THREE.BoxBufferGeometry(0.35, 0.18, 2.25),
+   chestGold)
+  lidBand1.position.set(-1.1, 0.72, 1.1)
+  chestLid.add(lidBand1)
 
-const lidBand2 = lidBand1.clone()
-lidBand2.position.x = 1.1
-chestLid.add(lidBand2)
+  const lidBand2 = lidBand1.clone()
+  lidBand2.position.x = 1.1
+  chestLid.add(lidBand2)
 
-const lock = new THREE.Mesh(
-new THREE.BoxBufferGeometry(0.55, 0.75, 0.22), 
-chestGold)
-lock.position.set(0, -0.15, 2.18)
-chestLid.add(lock)
-chest.add(chestLid)
+  const lock = new THREE.Mesh(
+   new THREE.BoxBufferGeometry(0.55, 0.75, 0.22),
+   chestGold)
+  lock.position.set(0, -0.15, 2.18)
+  chestLid.add(lock)
+  chest.add(chestLid)
 
-const chestLight = new THREE.PointLight("#ffcc33", 0, 20)
-chestLight.position.set(0, 2.6, 1)
-chest.add(chestLight)
-chest.position.set(0, -67.8, 2)
-chest.rotation.y = -0.25
-
+  const chestLight = new THREE.PointLight("#ffcc33", 0, 20)
+  chestLight.position.set(0, 2.6, 1)
+  chest.add(chestLight)
+  chest.position.set(0, -67.8, 2)
+  chest.rotation.y = -0.25
   scene.add(chest)
 
   const mountainMaterial = new THREE.MeshPhongMaterial({ color: "#0d4d73", flatShading: true, shininess: 12 })
@@ -818,14 +817,21 @@ chest.rotation.y = -0.25
 
   const zones = ["The Surface", "Sunlight Zone", "Coral Cities", "Twilight Zone", "Bioluminescence", "Midnight Zone", "Marine Snow", "The Abyss", "The Trenches", "The Floor"]
 
-  let progress = 0
-  let targetCamY = 0
+
   const ray = new THREE.Raycaster()
   const mouse = new THREE.Vector2()
   const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
   const hitPoint = new THREE.Vector3()
+  const mouseWorld = new THREE.Vector3(0, 0, 0)
+  let lastPos = new THREE.Vector3()
   let dragged = null
-  const lastPos = new THREE.Vector3()
+  let progress = 0
+  let targetCamY = 0
+  let mouseX = 0
+  let mouseY = 0
+  let lastBubbleTime = 0
+  let chestOpened = false
+  let returning = false
 
   const cursorBubbles = []
 
@@ -867,53 +873,160 @@ chest.rotation.y = -0.25
 
   window.addEventListener('touchend', () => dragged = null)
 
-  let mouseX = 0
-  let mouseY = 0
+  function setMouse(clientX, clientY) {
+   mouseX = (clientX / window.innerWidth) * 2 - 1
+   mouseY = -(clientY / window.innerHeight) * 2 + 1
 
-  function setMouse(e) {
    mouseX = mouse.x
    mouseY = mouse.y
 
-   mouse.x = (e.clientX / window.innerWidth) * 2 - 1
-   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1
+   ray.setFromCamera(mouse, camera)
+   dragPlane.constant = 0
+   ray.ray.intersectObjects(dragPlane, mouseWorld)
   }
 
-  window.addEventListener('mousedown', (e) => {
-   setMouse(e)
+  function startDrag(clientX, clientY) {
+   setMouse(clientX, clientY)
    ray.setFromCamera(mouse, camera)
-   const hits = ray.intersectObjects(fishes, true)
+   const hits = ray.intersectObjects(draggables, true)
+
    if (hits.length) {
     dragged = hits[0].object
-    while (dragged.parent !== scene) dragged = dragged.parent
+    while (dragged.parent !== scene) dragged = drragged.parent
+    dragPlane.constant = -dragged.position.z
     lastPos.copy(dragged.position)
+    returntrue
    }
-  })
+   return false
+  }
 
-  window.addEventListener('mousemove', (e) => {
+  function moveDrag(clientX, clientY) {
+   setMouse(clientX, clientY)
+   spawnCursorBubble()
    if (!dragged) return
-   setMouse(e)
    ray.setFromCamera(mouse, camera)
    dragPlane.constant = -dragged.position.z
-   ray.ray.intersectPlane(dragPlane, hitPoint)
-   dragged.userData.vel.copy(hitPoint).sub(lastPos)
+   ray.ray.intersectObjects(dragPlane, hitPoint)
+   dragged.userData.vel.copy(hitPoint).sub(lasPos)
    dragged.position.copy(hitPoint)
    lastPos.copy(hitPoint)
-  })
+  }
 
-  window.addEventListener('mouseup', () => dragged = null)
+  function spawnCursorBubble() {
+   const now = performance.now()
+   if (now - lastBubbleTime < 55) return
+   lastBubbleTime = now
+   const bubble = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.05 + Math.random() * 0.11, 12, 12),
+    new THREE.MeshPhongMaterial({ color: "#ffffff", transparent: true, opacity: 0.45, shininess: 180 })
+   )
+   bubble.position.copy(mouseWorld)
+   bubble.position.x += (Math.random() - 0.5) * 0.35
+   bubble.position.y += (Math.random() - 0.5) * 0.35
+   bubble.userData = { life: 1, phase: Math.random() * 10 }
+   scene.add(bubble)
+   cursorBubbles.push(bubble)
+  }
 
-  window.addEventListener('scroll', () => {
-   const max = document.body.scrollHeight - window.innerHeight
-   progress = window.scrollY / max
-   targetCamY = -progress * 60
-   document.getElementById("depthKey").textContent = Math.round(progress * 11000) + "m"
-   document.getElementById("zoneText").textContent = zones[Math.min(9, Math.floor(progress * 10))]
-  })
+  window.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY))
+  window.addEventListener('mousemove', (e) => MoveDrag(e.clientX, e.clientY))
+  window.addEventListener('mouseup', (e) => dragged = null)
+
+  window.addEventListener('touchstart', (e) => {
+   const touch = e.touches[0]
+   if (startDrag(touch.clientX, touch.clientY)) e.preventDefault()
+  }, { passive: false })
+  window.addEventListener('touchmove', (e) => {
+   const touch = e.touches[0]
+   moveDrag(touch.clientX, touch.clientY)
+   if (dragged) e.preventDefault()
+  }, { passive: false })
+  window.addEventListener('touchend', () => dragged = null)
+
+  function smoothReturnToTop() {
+   if (returning) return
+   returning = true
+   const StartY = window.scrollY
+   const startTime = performance.now()
+   const duration = 4200
+   function step(now) {
+    const p = Math.min(1, (now - startTime) / duration)
+    const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+    window.scrollTo(0, startY * (1 - eased))
+    if (p < 1) requestAnimationFrame(step)
+    else returning = false
+   }
+   requestAnimationFrame(step)
+  }
 
   window.addEventListener('resize', () => {
    camera.aspect = window.innerWidth / window.innerHeight
    camera.updateProjectionMatrix()
    renderer.setSize(window.innerWidth, window.innerHeight)
+  })
+
+  let audioCtx = null
+  let soundOn = false
+  let popTimer = null
+
+  function bubblePop() {
+   if (!soundOn || !audioCtx) return
+   const osc = audioCtx.createOscillator()
+   const gain = audioCtx.createGain()
+   const startFreq = 380 + Math.random() * 650
+   osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime)
+   osc.frequency.exponentialRampToValueAtTime(startFreq * 1.9, audioCtx.currentTime + 0.14)
+   gain.gain.setValueAtTime(0.0001, audioCtx.currentTime)
+   gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.025)
+   gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.16)
+   osc.connect(gain)
+   gain.connect(audioCtx.destination)
+   osc.start()
+   osc.stop(audioCtx.currentTime + 0.18)
+   popTimer = setTimeout(bubblePop, 500 + Math.random() * 2400)
+  }
+
+  document.getElementById("soundKey").addEventListener('click', (e) => {
+   if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+    const bufferSize = audioCtx.sampleRate * 3
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate)
+    const data = buffer.getChannelData(0)
+    let last = 0
+    for (let i = 0; i < bufferSize; i++) {
+     const white = Math.random() * 2 - 1
+     last = (last + 0.025 * white) / 1.025
+     data[i] = last * 3.4
+    }
+    const noise = audioCtx.createBufferSource()
+    noise.buffer = buffer
+    noise.loop = true
+    const filter = audioCtx.createBiquadFilter()
+    filter.type = "lowpass"
+    filter.frequency.value = 420
+    const noiseGain = audioCtx.createGain()
+    noiseGain.gain.value = 0.14
+    const lfo = audioCtx.createOscillator()
+    lfo.frequency.value = 0.09
+    const lfoGain = audioCtx.createGain()
+    lfoGain.gain.value = 170
+    lfo.connect(lfoGain)
+    lfoGain.connect(filter.frequency)
+    noise.connect(filter)
+    filter.connect(noiseGain)
+    noiseGain.connect(audioCtx.destination)
+    noise.start()
+    lfo.start()
+   }
+   soundOn = !soundOn
+   if (soundOn) {
+    audioCtx.resume()
+    bubblePop()
+   } else {
+    audioCtx.suspend()
+    clearTimeout(popTimer)
+   }
+   e.target.textContent = soundOn ? "Sound: On" : "Sound: Off"
   })
 
   const shallow = new THREE.Color("#14719e")
