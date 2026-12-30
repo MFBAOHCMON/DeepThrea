@@ -666,7 +666,7 @@
     new THREE.DodecahedronBufferGeometry(0.4 + Math.random() * 1.1),
     new THREE.MeshPhongMaterial({ color: "#4a4a52", flatShading: true })
    )
-   rock.position.set(-24 + Math.random() * 48, -62.8, -12 + Math.random() * 14) // used ai to fix this line
+   rock.position.set(-24 + Math.random() * 48, -68, -12 + Math.random() * 14) // used ai to fix this line
    rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3) // used ai to fix this line to(apparently Math.random doesnt work w a capital R ._.)
    scene.add(rock)
   }
@@ -678,7 +678,7 @@
     new THREE.ConeBufferGeometry(0.22, 0.9 + Math.random(), 6),
     new THREE.MeshPhongMaterial({ color: coralColors[i % coralColors.length] }) // used ai to generate coral geometery and material(i got lazy)
    )
-   coral.position.set(-18 + Math.random() * 36, -62.8 + Math.random(), -7 + Math.random() * 6),
+   coral.position.set(-18 + Math.random() * 36, -68 + Math.random(), -7 + Math.random() * 6),
     coral.rotation.z = -0.4 + Math.random() * 0.8
    scene.add(coral)
   }
@@ -701,7 +701,7 @@
     kelp.add(leaf)
    }
    const side = i % 2 ? 1 : -1 // these 5 lines are by ai cuz i got lazy
-   kelp.position.set(side * (8 + Math.random() * 7), -62.5, -7 + Math.random() * 13)
+   kelp.position.set(side * (8 + Math.random() * 7), -68, -7 + Math.random() * 13)
    kelp.userData = { phase: Math.random() * 10 }
    scene.add(kelp)
    kelps.push(kelp)
@@ -1015,8 +1015,8 @@
   })
 
   const shallow = new THREE.Color("#14719e")
+  const mid = new THREE.Color("#073763")
   const deep = new THREE.Color("#01040d")
-
   const clock = new THREE.Clock()
 
   function animate() {
@@ -1024,49 +1024,103 @@
    const t = clock.getElapsedTime()
 
    waterUniforms.uTime.value = t
+   waterUniforms.uStrength.value = Math.max(0, 1 - progress * 1.6)
 
    camera.position.y += (targetCamY - camera.position.y) * 0.06
-   scene.background.copy(shallow.clone().lerp(deep, progress))
+   camera.position.x += ((mouseX * 2.2 + Math.sin(t * 0.35) * 0.4) - camera.position.x) * 0.04
+   camera.lookAt(mouseX * 1.2, camera.position.y + mouseY * 1.1, -6)
+   camera.rotation.z += Math.sin(t * 0.28) * 0.0006
+
+   const bg = progress < 0.5
+    ? shallow.clone().lerp(mid, progress * 2)
+    : mid.clone().lerp(deep, (progress - 0.5) * 2)
+   scene.background.copy(bg)
+   renderer.setClearColor(bg)
+   scene.fog.color.copy(bg)
+   scene.fog.density = 0.014 + progress * 0.024
+   light.intensity = 0.75 - progress * 0.45
+   sunLight.intensity = 1.1 - progress * 1.0
+   fillLight.position.y = camera.position.y + 5
+   fillLight.intensity = 0.8 - progress * 0.45
+
+   rays.forEach((rayMesh, i) => {
+    rayMesh.material.opacity = (0.045 + Math.sin(t * 0.7 + i) * 0.02) * (1 - progress)
+    rayMesh.rotation.z = 0.3 + Math.sin(t * 0.35 + i) * 0.035
+   })
 
    bubbles.forEach(bubble => {
-    bubble.position.y += 0.04
-    if (bubble.position.y > camera.position.y + 13) bubble.position.y = camera.position.y - 15
+    bubble.position.y += bubble.userData.speed
+    bubble.position.x += Math.sin(t * 3 + bubble.userData.phase) * 0.009
+    if (bubble.position.y > camera.position.y + 14) bubble.position.y = camera.position.y - 16
    })
 
-   turtle.position.x += 0.025
-   if (turtle.position.x > 19) turtle.position.x = -19
-   turtle.position.y = -8 + Math.sin(t * 1.1) * 0.4
    flippers.forEach((flipper, i) => {
-    flipper.rotation.x = Math.sin(t * 3.4 + i * 1.6) * 0.55
+    flipper.rotation.z = Math.sin(t * 3.2 + (i % 2 ? Math.PI : 0)) * 0.48
    })
+
+   if (turtle !== dragged) {
+    turtle.position.add(turtle.userData.vel)
+    turtle.userData.vel.multiplyScalar(0.94)
+    turtle.position.x += turtle.userData.dir * 0.016
+    if (turtle.position.x > 14) turtle.userData.dir = -1
+    if (turtle.position.x < -14) turtle.userData.dir = 1
+    turtle.position.y += (turtle.userData.homeY + Math.sin(t * 1.3) * 0.3 - turtle.position.y) * 0.025
+    turtle.position.z += (turtle.userData.homeZ - turtle.position.z) * 0.02
+    turtle.rotation.y += (((turtle.userData.dir === 1) ? -0.15 : Math.PI + 0.15) - turtle.rotation.y) * 0.04
+    turtle.rotation.z = Math.sin(t * 1.6) * 0.05
+   }
+
 
    fishes.forEach(fish => {
     const u = fish.userData
     u.tail.rotation.y = Math.sin(t * 9 + u.phase) * 0.6
+
     if (fish !== dragged) {
      fish.position.add(u.vel)
      u.vel.multiplyScalar(0.94)
      fish.position.x += u.dir * 0.02
-     if (fish.position.x > 16) u.dir = -1
-     if (fish.position.x < -16) u.dir = 1
-     fish.position.y += (u.homeY + Math.sin(t * 1.7 + u.phase) * 0.35 - fish.position.y) * 0.03
+     if (fish.position.x > 17) u.dir = -1
+     if (fish.position.x < -17) u.dir = 1
+     fish.position.y += (u.homeY + Math.sin(t * 1.7 + u.phase) * 0.38 - fish.position.y) * 0.025
+     fish.position.z += (u.homeZ + Math.sin(t * 0.8 + u.phase) * 0.7 - fish.position.z) * 0.02
+     fish.rotation.y += (((u.dir === 1) ? -0.18 : Math.PI + 0.18) - fish.rotation.y) * 0.045
+     fish.rotation.z = Math.sin(t * 2 + u.phase) * 0.08
     }
-    fish.rotation.y = u.dir === 1 ? -0.18 : Math.PI + 0.18
-    u.mat.emissiveIntensity = u.glow ? Math.max(0, progress - 0.45) * 2.5 : 0
+    const glowAmount = u.glow ? Math.max(0, progress - 0.45) * 2.5 : 0
+    u.mat.emissiveIntensity = glowAmount
+    u.glowLight.intensity = glowAmount
    })
 
    jellies.forEach(jelly => {
     const u = jelly.userData
     const pulse = 1 + Math.sin(t * 2.2 + u.phase) * 0.14
-    jelly.scale.set(pulse, 2 - pulse, pulse)
+    jelly.scale.x = jelly.scale.z = pulse
+    jelly.position.y = u.homeY + Math.sin(t * 0.8 + u.phase) * 0.85
+    jelly.position.x += Math.sin(t * 0.5 + u.phase) * 0.007
+    jelly.rotation.y += 0.003
 
     u.mat.emissiveIntensity = Math.max(0, progress - 0.45) * 2.1
+    u.light.intensity = Math.max(0, progress - 0.45) * 2.1
    })
 
-   whale.position.x += 0.018
-   if (whale.position.x > 40) whale.position.x = -35
-   whale.position.y = -25 + Math.sin(t * 0.55) * 0.7
-   whaleTail.rotation.y = Math.sin(t * 1.5) * 0.35
+   const whaleCycle = (t % 46) / 46
+   whale.position.x = -58 + whaleCycle * 116
+   whale.position.y = -19 + Math.sin(t * 0.45) * 1.4
+   whale.rotation.z = Math.sin(t * 0.45) * 0.045
+   whaleTail.rotation.y = Math.sin(t * 1.5) * 0.32 // ai
+
+
+   angler.position.y = -49 + Math.sin(t * 1.1) * 0.45
+   angler.position.x = 8.5 + Math.sin(t * 0.35) * 1.3
+   angler.rotation.z = Math.sin(t * 0.9) * 0.06
+   lure.scale.setScalar(1 + Math.sin(t * 4) * 0.16)
+   lureLight.intensity = Math.max(0, progress - 0.4) * (2.6 + Math.sin(t * 4) * 0.7)
+   let nearestFish = 999
+   fishes.forEach(fish => {
+    nearestFish = Math.min(nearestFish, fish.position.distanceTo(angler.position))
+   })
+   const jawTarget = nearestFish < 7 ? 0.72 : 0.1 + Math.sin(t * 1.4) * 0.05
+   anglerJaw.rotation.z += (-jawTarget - anglerJaw.rotation.z) * 0.09
 
    kelps.forEach(kelp => {
     kelp.rotation.z = Math.sin(t * 0.9 + kelp.userData.phase) * 0.09
@@ -1075,23 +1129,47 @@
 
    for (let i = cursorBubbles.length - 1; i >= 0; i--) {
     const bubble = cursorBubbles[i]
-    bubble.position.y += 0.07
-    bubble.userData.life++
-    if (bubble.userData.life > 70) {
+    bubble.position.y += 0.055
+    bubble.position.x += Math.sin(t * 6 + bubble.userData.phase) * 0.012
+    bubble.userData.life -= 0.012
+    bubble.material.opacity = Math.max(0, bubble.userData.life * 0.45)
+    if (bubble.userData.life <= 0) {
      scene.remove(bubble)
      cursorBubbles.splice(i, 1)
     }
    }
 
-   const schoolCenter = new THREE.Vector3(Math.sin(t * 0.22) * 9, -18 + Math.cos(t * 0.3) * 2.2, -4 + Math.sin(t * 0.18) * 2)
+   const chestTarget = progress > 0.96 ? -1.85 : 0
+   chestLid.rotation.x += (chestTarget - chestLid.rotation.x) * 0.045
+   chestLight.intensity += (((progress > 0.96) ? 2.4 : 0) - chestLight.intensity) * 0.05
+   chestGold.emissiveIntensity = 0.35 + Math.max(0, progress - 0.96) * 18
+
+   snow.position.y = Math.sin(t * 0.16) * 0.7
+   snow.position.x = Math.sin(t * 0.11) * 0.9
+   snow.rotation.y = Math.sin(t * 0.05) * 0.03
+
+   const schoolCenter = new THREE.Vector3(
+    Math.sin(t * 0.22) * 9,
+    -14 + Math.cos(t * 0.4) * 4.2,
+    -4 + Math.sin(t * 0.3) * 2.5
+   )
    school.forEach(mini => {
     const u = mini.userData
     const target = schoolCenter.clone().add(u.offset)
-    target.y += Math.sin(t * 2 + u.phase) * 0.25
-    mini.position.lerp(target, 0.08)
-    mini.rotation.z = -Math.PI / 2
-    mini.rotation.y = Math.cos(t * 0.22) > 0 ? 0 : Math.PI
-   }) // got ai to fix this portion after revamping the school of fish outside of animate
+    target.y += Math.sin(t * 3 + u.phase) * 0.22
+    const away = target.clone().sub(mouseWorld)
+    const dist = away.length()
+    if (dist < 4.5) u.scatter.add(away.normalize().multiplyScalar((4.5 - dist) * 0.09))
+    u.scatter.multiplyScalar(0.92)
+    target.add(u.scatter)
+    const oldPos = mini.position.clone()
+    mini.position.lerp(target, 0.055)
+    const move = mini.position.clone().sub(oldPos)
+    if (move.length() > 0.001) {
+     mini.rotation.z = Math.atan2(move.y, move.x) - Math.PI / 2
+     mini.rotation.y = Math.sin(t * 12 + u.phase) * 0.35
+    }
+   })
 
    renderer.render(scene, camera)
   }
