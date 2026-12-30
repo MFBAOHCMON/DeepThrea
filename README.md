@@ -17,6 +17,18 @@ A scrollable 3D website where you can dive into the ocean
 - Marine snow, bubble, kelp, coral, rocks, and a chest
 - Background fog and fading lighting
 
+## Zones
+- Surface
+- Sunlight Zone
+- -Reefs
+- Twilight Zone
+- Bioluminescence
+- Midnight Zone
+- Marine Snow
+- The Abyss
+- The Trenches
+- The Bottom
+
 ## How To Run
 
 Choose One:
