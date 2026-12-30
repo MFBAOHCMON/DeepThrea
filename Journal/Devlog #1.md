@@ -20,3 +20,5 @@ I'm still thinking about how to improve the site because I'm kinda proud of how 
 - Depth Tracker
 - Dragableness... idk what to call it
 - Jellyfish... they're kinda broken tho.. they look like creepy upside down smiles... or frowns wtv.
+
+<img width="365" height="379" alt="Screenshot 2026-12-27 104207" src="https://github.com/user-attachments/assets/5ec1f635-2138-4243-84c0-dea1f531a5c5" />
