@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>THE DEEP THREA</title>
+ <style>
+  body {
+   margin: 0;
+   padding: 0;
+   font-family: sans-serif;
+   color: white;
+   background: #14719e;
+  }
+
+  canvas {
+   position: fixed;
+   top: 0;
+   left: 0;
+   display: block;
+   z-index: 0;
+  }
+
+  section {
+   height: 100vh;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   padding: 0 10vw;
+   pointer-events: none;
+   position: relative;
+   z-index: 2;
+   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  section:nth-child(even) {
+   align-items: flex-end;
+   text-align: right;
+  }
+
+  section>* {
+   opacity: 0;
+   transform: translateY(45px);
+   transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  section.visible>* {
+   opacity: 1;
+   transform: translateY(0);
+  }
+
+  section.visible>*:nth-child(2) {
+   transition-delay: 0.12s;
+  }
+
+  section.visible>*:nth-child(3) {
+   transition-delay: 0.24s;
+  }
+
+  section.visible>*:nth-child(4) {
+   transition-delay: 0.36s;
+  }
+
+  section a {
+   pointer-events: auto;
+   color: #7df9ff;
+  }
+
+  /* ai did this i got lazy */
+
+  .fact {
+   max-width: 520px;
+   border-left: 3px solid #7df9ff;
+   padding-left: 16px;
+   font-size: 1rem;
+   line-height: 1.55;
+   opacity: 0.92;
+  }
+
+  section:nth-child(even) .fact {
+   border-left: none;
+   border-right: 3px solid #7df9ff;
+   padding-left: 0;
+   padding-right: 16px;
+  }
+
+  #soundKey {
+   position: fixed;
+   z-index: 10;
+   right: 14px;
+   top: 20px;
+   background: rgba(0, 0, 0, 0.25);
+   color: white;
+   border: 1px solid white;
+   border-radius: 10px;
+   padding: 8px 14px;
+   cursor: pointer;
+   font-family: sans-serif;
+  }
+
+  h1 {
+   font-size: 4rem;
+   margin: 0;
+  }
+
+  h5 {
+   letter-spacing: 3px;
+   text-transform: uppercase;
+   opacity: 0.75;
+   margin: 0 0 10px 0;
+  }
+
+  p {
+   max-width: 520px;
+   font-size: 1.15rem;
+   line-height: 1.65;
+  }
+
+  #depthKey {
+   width: 64px;
+   border: 1px solid white;
+   border-radius: 10%;
+   text-align: center;
+   position: fixed;
+   z-index: 10;
+   left: 10px;
+   top: 20px;
+   margin: 0;
+   padding: 4px 0;
+  }
+
+  #depthText {
+   text-align: center;
+   width: 64px;
+   position: fixed;
+   z-index: 10;
+   left: 10px;
+   top: 48px;
+   margin: 0;
+  }
+
+  #link {
+   color: orange;
+  }
+
+  #zoneText {
+   width: 150px;
+   position: fixed;
+   z-index: 10;
+   left: 10px;
+   top: 78px;
+   margin: 0;
+   font-size: 0.8rem;
+   letter-spacing: 2px;
+   text-transform: uppercase;
+   opacity: 0.85;
+  }
+ </style>
+</head>
+
+<body>
+ <div id="depthKey">0m</div>
+ <h5 id="depthText">Depth</h5>
+ <div id="zoneText">Surface</div>
+ <button id="soundKey">Sound: Off</button>
+
+ <section>
+  <h5>0m / The Surface</h5>
+  <h1><a href="port.html" id="link">The Deep Threa</a></h1>
+  <p>
+   The ocean covers about 71% of Earth, but humans have explored less of the deep sea than the surface of the moon.
+   Scroll down and we will drop through every layer, from sunlight to total darkness.
+  </p>
+  <p class="fact">Drag the fish. Throw them. They are fine, they live here.</p>
+ </section>
+ <section>
+  <h5>0-200m / Epipelagic</h5>
+  <h1>Sunlight Zone</h1>
+  <p>This thin top layer gets almost all the sunlight, so almost all ocean life lives here.
+   Tiny drifting plants called phytoplankton photosynthesize here and produce roughly half of the oxygen on Earth.</p>
+  <p class="fact">Every second breath you take comes from the ocean, mostly from these microscopic plants.</p>
+ </section>
+ <section>
+  <h5>10-50m / Reefs</h5>
+  <h1>Coral Cities</h1>
+  <p>Coral reefs cover less than 1% of the ocean floor but support about 25% of all marine species.
+   A reef is not a rock, it is thousands of tiny animals building a limestone city over centuries.</p>
+  <p class="fact">Some coral colonies alive today started growing before the pyramids were built.</p>
+ </section>
+ <section>
+  <h5>200-1000m / Mesopelagic</h5>
+  <h1>Twilight Zone</h1>
+  <p>Sunlight fades to a dim blue glow. Plants cannot survive here, so everything either hunts, scavenges what falls
+   from above, or migrates up at night to feed and returns before sunrise.</p>
+  <p class="fact">That nightly migration is the largest movement of animals on Earth. It happens every single day.</p>
+ </section>
+ <section>
+  <h5>500m / Living Light</h5>
+  <h1>Bioluminescence</h1>
+  <p>As it gets darker, animals start making their own light with chemical reactions. They use it to attract prey, find
+   mates, camouflage against the faint light above, and scare predators.</p>
+  <p class="fact"> An estimated 76% of deep sea animals can glow. Watch the fish and jellyfish as you go deeper.></p>
+ </section>
+ <section>
+  <h5>1000-4000m / Bathypelagic</h5>
+  <h1>Midnight Zone</h1>
+  <p>No sunlight reaches here at all. The water is near freezing and the pressure is hundreds of times what you feel at
+   the surface, enough to crush a submarine that is not built for it.</p>
+  <p class="fact">At 1000m the pressure is about 100 atmospheres, like holding up 100 cars with your body.</p>
+ </section>
+ <section>
+  <h5>2000m / Marine Snow</h5>
+  <h1>It Snows Down Here</h1>
+  <p>Dead plankton, scales, and waste constantly drift down from the surface like slow snow. Deep sea animals survive
+   on this falling food because nothing grows in the dark.</p>
+  <p class="fact">A single piece of marine snow can take weeks to sink to the bottom.</p>
+ </section>
+ <section>
+  <h5>4000-6000m / Abyssopelagic</h5>
+  <h1>The Abyss</h1>
+  <p>Most of the ocean floor is down here, a flat dark plain of mud covering more than half of Earth. Life moves
+   slowly, grows slowly, and can live for a very long time on very little food.</p>
+  <p class="fact">Some deep sea sponges are estimated to be over 10,000 years old.</p>
+ </section>
+ <section>
+  <h5>6000m+ / Hadalpelagic</h5>
+  <h1>The Trenches</h1>
+  <p>The deepest places are trenches where one tectonic plate slides under another. The Mariana Trench drops almost
+   11,000m, deep enough to fit Mount Everest underwater with room to spare.</p>
+  <p class="fact">Even down there, scientists found shrimp-like animals and single celled organisms thriving.</p>
+ </section>
+ <section>
+  <h5>The Bottom</h5>
+  <h1>The Floor</h1>
+  <p>you made it. Most of this world has never been seen by a human, and new species are found on almost every
+   expedition. The deep sea is not empty, it is just dark.</p>
+  <p class="fact">We have better maps of Mars than of our own ocean floor. Find the chest.</p>
+ </section>
+
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/102/three.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/three@0.102.0/examples/js/controls/OrbitControls.js"></script>
+
+ <script>
+  // This project better get hyper chroma or else...(I will be very sad)
+  // bro 10 of my projects are js stuck in review, 8-9 have them have been in final check for over a week. PLEASE do smth abt it(for the reviewers)
+
+  const w = window.innerWidth
+  const h = window.innerHeight
+
+  const scene = new THREE.Scene()
+  const camera = new THREE.PerspectiveCamera(72, w / h, 0.1, 300)
+  scene.background = new THREE.Color("#14719e")
+  scene.fog = new THREE.FogExp2("#14719e", 0.014)
+  camera.position.z = 15
+
+  const light = new THREE.AmbientLight("#bfe8ff", 0.75)
+  scene.add(light)
+
+  const sunLight = new THREE.DirectionalLight("#ffffff", 1.1)
+  sunLight.position.set(8, 24, 12)
+  scene.add(sunLight)
+
+  const fillLight = new THREE.PointLight("#37b6ff", 0.8, 70)
+  fillLight.position.set(-10, 4, 10)
+  scene.add(fillLight)
+
+  const bubbles = []
+
+  for (let i = 0; i < 130; i++) {
+   const bubble = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.05 + Math.random() * 0.2, 14, 14),
+    new THREE.MeshPhongMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, shininess: 180 })
+   )
+   bubble.position.set(-18 + Math.random() * 36, -Math.random() * 72, -9 + Math.random() * 16)
+   bubble.userData = { speed: 0.025 + Math.random() * 0.06, phase: Math.random() * 10 }
+   scene.add(bubble)
+   bubbles.push(bubble)
+  }
+
+  const snowGeometry = new THREE.BufferGeometry()
+  const snowPositions = new Float32Array(900 * 3)
+
+  for (let i = 0; i < 900; i++) {
+   snowPositions[i * 3] = -26 + Math.random() * 52
+   snowPositions[i * 3 + 1] = 9 - Math.random() * 82
+   snowPositions[i + 3 + 2] = -16 + Math.random() * 24
+  }
+  snowGeomtry.addAttribute("position", new THREE.BufferGeometry(snowPositions, 3))
+
+  const snow = new THREE.Points(
+   snowGeomtry,
+   new THREE.PointsMaterial({ color: "#dff6ff", size: 0.08, transparent: true, opacity: 0.7 })
+  )
+  scene.add(snow)
+
+  const fishes = []
+  const draggables = []
+
+  function makeFish(x, y, z, scale, color, glow) {
+   const fish = new THREE.Group()
+   const fishMaterial = new THREE.MeshPhongMaterial({ color: color, emissive: color, emissiveIntensity: 0, shininess: 110 })
+
+   const body = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.62, 24, 24),
+    fishMaterial
+   )
+   body.scale.set(1.75, 0.85, 0.58)
+   fish.add(body)
+
+   const belly = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.56, 24, 24),
+    new THREE.MeshPhongMaterial({ color: "#ffffff", transparent: true, opacity: 0.32, shininess: 120 })
+   )
+   belly.scale.set(1.55, 0.62, 0.5)
+   belly.position.y = -0.2
+   fish.add(belly)
+
+   const fin = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(0.34, 0.65, 4),
+    fishMaterial
+   )
+   fin.scale.z = 0.14
+   fin.position.set(-0.12, 0.6, 0)
+   fish.add(fin)
+
+   const sideFin1 = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(0.28, 0.62, 4),
+    fishMaterial
+   )
+   sideFin1.scale.y = 0.35
+   sideFin1.rotation.x = Math.PI / 2.4
+   sideFin1.position.set(0.15, -0.18, 0.42)
+   fish.add(sideFin1)
+
+   const sideFin2 = sideFin1.clone()
+   sideFin2.rotation.x = -Math.PI / 2.4
+   sideFin2.position.z = -0.42
+   fish.add(sideFin2)
+
+   const tail = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(0.58, 0.95, 4),
+    fishMaterial
+   )
+   tail.scale.z = 0.16
+   tail.rotation.z = Math.PI / 2
+   tail.position.x = -1.32
+   fish.add(tail)
+
+   const eye1 = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.1, 12, 12),
+    new THREE.MeshBasicMaterial({ color: "#06121c" })
+   )
+   eye1.position.set(0.76, 0.18, 0.3)
+   fish.add(eye1)
+
+   const eye2 = eye1.clone()
+   eye2.position.z = -0.3
+   fish.add(eye2)
+
+   const glowLight = new THREE.PointLight(color, 0, 11)
+   fish.add(glowLight)
+
+   fish.position.set(x, y, z)
+   fish.scale.set(scale, scale, scale)
+   fish.userData = { homeY: y, homeZ: z, vel: new THREE.Vector3(), glow: glow, mat: fishMaterial, tail: tail, glowLight: glowLight, phase: Math.random() * 10, dir: Math.random() > 0.5 ? 1 : -1 }
+   scene.add(fish)
+   fishes.push(fish)
+   draggables.push(fish)
+  }
+
+  const fishColors = ["#ffb347", "#ff7b6b", "#ffd93d", "#6bcbff", "#ff9ff3"]
+  for (let i = 0; i < 12; i++) makeFish(-13 + Math.random() * 26, 3 - i * 3.1, -5 + Math.random() * 9, 0.75 + Math.random() * 0.85, fishColors[i % fishColors.length], false)
+  for (let i = 0; i < 10; i++) makeFish(-13 + Math.random() * 26, -36 - i * 3.1, -5 + Math.random() * 9, 0.8 + Math.random() * 0.9, i % 2 ? "#7df9ff" : "#b388ff", true)
+
+  const jellies = []
+
+  function makeJelly(x, y, z, scale) {
+   const jelly = new THREE.Group()
+   const jellyMaterial = new THREE.MeshPhongMaterial({ color: "#ff9ff3", emissive: "#ff6bdf", emissiveIntensity: 0, transparent: true, opacity: 0.58, shininess: 140 })
+
+   const jellyHead = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.9, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+    jellyMaterial
+   )
+   jelly.add(jellyHead)
+
+   const inner = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.4, 8, 20, 20),
+    jellyMaterial
+   )
+   inner.position.y = 0.12
+   jelly.add(inner)
+
+   for (let i = 0; i < 9; i++) {
+    const tentacle = new THREE.Mesh(
+     new THREE.CylinderBufferGeometry(0.03, 0.008, 2.2, 6),
+     jellyMaterial
+    )
+    const angle = i / 8 * Math.PI * 2
+    tentacle.position.set(Math.cos(angle) * 0.58, -1.05, Math.sin(angle) * 0.58) // had AI fix this(still dk what changed but jellyfish tentacles work now)
+    jelly.add(tentacle)
+   }
+
+   const jellyLight = new THREE.PointLight("#ff6bdf", 0, 13)
+   jelly.add(jellyLight)
+   jelly.position.set(x, y, z)
+   jelly.scale.set(scale, scale, scale)
+   jelly.userData = { homeY: y, mat: jellyMaterial, light: jellyLight, phase: Math.random() * 10 }
+  }
+
+  for (let i = 0; i < 7; i++) makeJelly(-14 + i * 4.7, -41 - (i % 3) * 6.6, -6 + Math.random() * 8, 0.8 + Math.random() * 0.8)
+
+  const turtle = new THREE.Group()
+  const turtleMaterial = new THREE.MeshPhongMaterial({ color: "#2e9e6b", shininess: 70 })
+
+  const shell = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(1.15, 24, 18),
+   new THREE.MeshPhongMaterial({ color: "#1e6b45", shininess: 80 })
+  )
+  shell.scale.set(1.25, 0.55, 1)
+  turtle.add(shell)
+
+  const turtleBelly = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(1.05, 24, 18),
+   new THREE.MeshPhongMaterial({ color: "#d8e6a3" })
+  )
+  turtleBelly.scale.set(1.18, 0.42, 0.92)
+  turtleBelly.position.y = -0.22
+  turtle.add(turtleBelly)
+
+  const turtleHead = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(0.42, 16, 16),
+   turtleMaterial
+  )
+  turtleHead.position.set(1.65, 0.05, 0)
+  turtle.add(turtleHead)
+
+  for (let i = 0; i < 2; i++) {
+   const eye = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.07, 10, 10),
+    new THREE.MeshPhongMaterial({ color: "#06121c" })
+   )
+   eye.position.set(1.95, 0.2, i === 0 ? 0.24 : -0.24)
+   turtle.add(eye)
+  }
+
+  const flippers = []
+  const flipperSpots = [[0.85, 0.95], [0.85, -0.95], [-0.9, 0.9], [-0.9, -0.9]]
+
+  flipperSpots.forEach(spot => {
+   const flipper = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.55, 16, 12),
+    turtleMaterial
+   )
+   flipper.scale.set(1.1, 0.18, 0.55)
+   flipper.position.set(spot[0], -0.18, spot[1])
+   turtle.add(flipper)
+   flippers.push(flipper)
+  })
+
+  turtle.position.set(-5, -5, 1)
+  turtle.userData = { homeY: -5, homeZ: 1, vel: new THREE.Vector3(), phase: 2, dir: 1 }
+  scene.add(turtle)
+  draggables.push(turtle)
+
+  const whale = new THREE.Group()
+  const whaleMaterial = new THREE.MeshPhongMaterial({ color: "#0a3552", shininess: 35 })
+
+  const whaleBody = new THREE.Mesh(new THREE.SphereBufferGeometry(3.2, 28, 22), whaleMaterial)
+  whaleBody.scale.set(2.7, 0.95, 0.85)
+  whale.add(whaleBody)
+
+  const whaleTail = new THREE.Mesh(new THREE.ConeBufferGeometry(1.9, 3.4, 4), whaleMaterial)
+  whaleTail.scale.z = 0.16
+  whaleTail.rotation.z = Math.PI / 2
+  whaleTail.position.x = -9.4
+  whale.add(whaleTail)
+
+  const whaleFin = new THREE.Mesh(new THREE.ConeBufferGeometry(0.9, 3.2, 4), whaleMaterial)
+  whaleFin.scale.y = 0.3
+  whaleFin.rotation.x = Math.PI / 2.3
+  whaleFin.position.set(2.5, -2.2, 2)
+  whale.add(whaleFin)
+
+  const whaleEye = new THREE.Mesh(new THREE.SphereBufferGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: "#020a12" }))
+  whaleEye.position.set(6.8, 0.4, 2.25)
+  whale.add(whaleEye)
+  whale.position.set(-55, -19, -19)
+  scene.add(whale) // had ai fix my eyes and fins
+
+  const angler = new THREE.Group()
+  const anglerMaterial = new THREE.MeshPhongMaterial({ color: "#3b2a52", emissive: "#170d2b", emissiveIntensity: 0.7, shininess: 70 })
+
+  const anglerBody = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(1.55, 24, 20),
+   anglerMaterial
+  )
+  anglerBody.scale.set(1.35, 0.95, 0.8)
+  angler.add(anglerBody)
+
+  const anglerJaw = new THREE.Group()
+  anglerJaw.position.set(0.9, -0.55, 0)
+
+  const jawMesh = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(0.95, 20, 16),
+   anglerMaterial
+  )
+  jawMesh.scale.set(1.25, 0.38, 0.75)
+  jawMesh.position.x = 0.45
+  anglerJaw.add(jawMesh)
+  angler.add(anglerJaw)
+
+  for (let i = 0; i < 2; i++) {
+   const eye = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.16, 12, 12),
+    new THREE.MeshBasicMaterial({ color: "#7df9ff" })
+   )
+   eye.position.set(1.35, 0.55, i === 0 ? 0.72 : -0.72)
+   angler.add(eye)
+  }
+
+  const stalk = new THREE.Mesh(
+   new THREE.CylinderBufferGeometry(0.05, 0.05, 1.9, 6),
+   anglerMaterial
+  )
+  stalk.position.set(1.15, 1.65, 0)
+  stalk.rotation.z = -0.65
+  angler.add(stalk)
+
+  const lure = new THREE.Mesh(
+   new THREE.SphereBufferGeometry(0.34, 18, 18),
+   new THREE.MeshPhongMaterial({ color: "#aef7ff" })
+  )
+  lure.position.set(2.25, 2.55, 0)
+  angler.add(lure)
+
+  const lureLight = new THREE.PointLight("#7df9ff", 0, 18)
+  lureLight.position.copy(lure.position)
+  angler.add(lureLight)
+  angler.position.set(8.5, -49, -2)
+  scene.add(angler) // got ai to make the half lure light
+
+  const school = []
+
+  for (let i = 0; i < 70; i++) {
+   const mini = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(0.11, 0.55, 6),
+    new THREE.MeshPhongMaterial({ color: "#cfe8ff", shininess: 130, emissive: "#5fb8dd", emissiveIntensity: 0.35 })
+   )
+   mini.scale.z = 0.45
+   mini.userData = { offset: new THREE.Vector3((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 3.4, (Math.random() - 0.5) * 4), phase: Math.random() * 10, scatter: new THREE.Vector3() }
+   scene.add(mini)
+   school.push(mini)
+  }
+
+  const waterUniforms = {
+   uTime: { value: 0 },
+   uStrength: { value: 1 }
+  }
+
+  const surface = new THREE.Mesh(
+   new THREE.PlaneBufferGeometry(110, 60, 90, 45),
+   new THREE.ShaderMaterial({
+    uniforms: waterUniforms,
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    vertexShader: `
+   uniform float uTime;
+   varying vec3 vWorld;
+   varying float vWave;
+   void main() {
+    vec3 p = position;
+    float wave = sin(p.x * 0.42 + uTime * 1.8) * 0.42
+     + cos(p.y * 0.58 + uTime * 1.35) * 0.34
+     + sin((p.x + p.y) * 0.24 + uTime * 2.5) * 0.2;
+    p.z += wave;
+    vWave = wave;
+    vec4 wp = modelMatrix * vec4(p, 1.0);
+    vWorld = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+   }
+  `,
+    fragmentShader: `
+   uniform float uTime;
+   varying vec3 vWorld;
+   varying float vWave;
+   void main() {
+    float sparkle = pow(max(0.0, sin(vWorld.x * 2.3 + uTime * 3.0) * cos(vWorld.z * 2.0 - uTime * 2.3)), 7.0);
+    vec3 col = mix(vec3(0.04, 0.4, 0.64), vec3(0.68, 0.96, 1.0), vWave * 0.75 + 0.48);
+    col += sparkle * 0.85;
+    gl_FragColor = vec4(col, 0.78);
+   }
+  `
+   })
+  )
+  surface.rotation.x = Math.PI / 2
+  surface.position.y = 9
+  scene.add(surface)
+
+  const floor = new THREE.Mesh(
+   new THREE.PlaneBufferGeometry(110, 60, 80, 40),
+   new THREE.MeshPhongMaterial({ color: "#7d6c4e", shininess: 10 })
+  )
+
+  const floorpos = floor.geomtery.attributes.position
+
+  for (let i = 0; i < floorPos.count; i++) {
+   const x = floorPos.getX(i)
+   const y = floorPos.getX(i)
+   floorPos.setZ(i, Math.sin(x * 0.32) * 0.85 + Math.cos(y * 0.46) * 0.65 + Math.random() * 0.22) // got ai to do this line
+  }
+  floor.geomtery.computeVertexNormals()
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = -68
+  scene.add(floor)
+
+  const caustics = new THREE.Mesh(
+   new THREE.PlaneBufferGeometry(110, 60),
+   new THREE.ShaderMaterial({
+    uniforms: waterUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertextShader: `
+   varying vec3 vWorld;
+   void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorld = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+   }
+  `,
+  fragmentShader: `
+   uniform float uTime;
+   uniform float uStrength;
+   varying vec3 vWorld;
+   float caustic(vec2 p, float t) {
+    vec2 i = p;
+    float c = 1.0;
+    float inten = 0.005;
+    for (int n = 0; n < 4; n++) {
+     float tt = t * (1.0 - (3.5 / float(n + 1)));
+     i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+     c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
+    }
+    c /= 4.0;
+    c = 1.17 - pow(c, 1.4);
+    return pow(abs(c), 6.0);
+   }
+   void main() {
+    float c = caustic(vWorld.xz * 0.32, uTime * 0.5);
+    gl_FragColor = vec4(vec3(0.55, 0.9, 1.0) * c, c * 0.55 * uStrength);
+   }
+  `
+   })
+  )
+  caustics.rotation.x = -Math.PI / 2
+  caustics.position.y = -66.9
+  scene.add(caustics)
+
+  for (let i = 0; i < 45; i++) {
+   const rock = new THREE.Mesh(
+    new THREE.DodecahedronBufferGeometry(0.4 + Math.random() * 1.1),
+    new THREE.MeshPhongMaterial({ color: "#4a4a52", flatShading: true })
+   )
+   rock.position.set(-24 + Math.random() * 48, -62.8, -12 + Math.random() * 14) // used ai to fix this line
+   rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3) // used ai to fix this line to(apparently Math.random doesnt work w a capital R ._.)
+   scene.add(rock)
+  }
+
+  const coralColors = ["#ff7b6b", "#ff9ff3", "#ffb347"]
+
+  for (let i = 0; i < 26; i++) {
+   const coral = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(0.22, 0.9 + Math.random(), 6),
+    new THREE.MeshPhongMaterial({ color: coralColors[i % coralColors.length] }) // used ai to generate coral geometery and material(i got lazy)
+   )
+   coral.position.set(-18 + Math.random() * 36, -62.8 + Math.random(), -7 + Math.random() * 6),
+    coral.rotation.z = -0.4 + Math.random() * 0.8
+   scene.add(coral)
+  }
+
+  const kelps = []
+  const kelpMaterial = new THREE.MeshPhongMaterial({ color: "#12805c", emissive: "#063d2c", emissiveIntensity: 0.35, shininess: 45 })
+
+  for (let i = 0; i < 30; i++) {
+   const kelp = new THREE.Group()
+   const segments = 6 + Math.floor(Math.random() * 5)
+
+   for (let s = 0; s < segments; s++) {
+    const leaf = new THREE.Mesh(
+     new THREE.ConeBufferGeometry(0.34, 2.4, 6),
+     kelpMaterial
+    )
+    leaf.scale.z = 0.28
+    leaf.position.y = s * 1.65
+    leaf.rotation.z = (s % 2 ? 0.32 : -0.32)//position and rotation by ai
+    kelp.add(leaf)
+   }
+   const side = i % 2 ? 1 : -1 // these 5 lines are by ai cuz i got lazy
+   kelp.position.set(side * (8 + Math.random() * 7), -62.5, -7 + Math.random() * 13)
+   kelp.userData = { phase: Math.random() * 10 }
+   scene.add(kelp)
+   kelps.push(kelp)
+  }
+
+  const chest = new THREE.Group()
+  const chestWood = new THREE.MeshPhongMaterial({color: "#6b3f22", shininess: 25})
+  const chestGold = new THREE.MeshPhongMaterial({color: "#ffd93d", emissive: "#ffaa00", emissiveIntensity: 0.35, shininess: 160})
+
+  const mountainMaterial = new THREE.MeshPhongMaterial({ color: "#0d4d73", flatShading: true, shininess: 12 })
+  for (let i = 0; i < 18; i++) { // got ai to debug this, i accidentally wrote "let" on the 2nd part instead of "i"
+   const mountain = new THREE.Mesh(
+    new THREE.ConeBufferGeometry(7 + Math.random() * 9, 18 + Math.random() * 24, 6), // ai generated properties
+    mountainMaterial
+   )
+   mountain.position.set(-38 + i * 4.6 + Math.random() * 3, -18 - Math.random() * 38, -24 - Math.random() * 12)
+   mountain.rotation.y = Math.random() * 3 // ai made the rotation and pos
+   scene.add(mountain)
+  }
+
+  const rays = []
+
+  for (let i = 0; i < 8; i++) {
+   const rayMesh = new THREE.Mesh(
+    new THREE.CylinderBufferGeometry(0.7, 3.2, 58, 18, 1, true),
+    new THREE.MeshBasicMaterial({ color: "#c9f2ff", transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+   )
+   rayMesh.position.set(-20 + i * 5.8, -15, -8 - Math.random() * 8) // got ai to fill out the position 
+   rayMesh.rotation.z = 0.3
+   scene.add(rayMesh)
+   rays.push(rayMesh)
+  }
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true }) // i always wondered what antialias does, i js saw it in a three js tut... can sm1 pls explain it to me??(preferably in the comments of my phantom project)
+  renderer.setSize(w, h)
+  renderer.setClearColor("#14719e")
+  document.body.appendChild(renderer.domElement)
+
+  const observer = new IntersectionObserver(entries => {
+   entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add("visible")
+   })
+  }, { threshold: 0.35 })
+  document.querySelectorAll("section").forEach(section => observer.observe(section))
+
+  const zones = ["The Surface", "Sunlight Zone", "Coral Cities", "Twilight Zone", "Bioluminescence", "Midnight Zone", "Marine Snow", "The Abyss", "The Trenches", "The Floor"]
+
+  let progress = 0
+  let targetCamY = 0
+  const ray = new THREE.Raycaster()
+  const mouse = new THREE.Vector2()
+  const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0)
+  const hitPoint = new THREE.Vector3()
+  let dragged = null
+  const lastPos = new THREE.Vector3()
+
+  const cursorBubbles = []
+
+  window.addEventListener(('mousemove'), (e) => {
+   if (dragged || cursorBubbles.length > 40 || Math.random() > 0.35) return
+   setMouse(e)
+   const bubble = new THREE.Mesh(
+    new THREE.SphereBufferGeometry(0.05 + Math.random() * 0.1, 10, 10),
+    new THREE.MeshPhongMaterial({ color: "#ffffff", transparent: true, opacity: 0.45 })
+   )
+   bubble.position.set(mouse.x * 16, camera.position.y + mouse.y * 9, 0)
+   bubble.userData = { life: 0 }
+   scene.add(bubble)
+   cursorBubbles.push(bubble)
+  })
+
+  window.addEventListener(('touchstart'), (e) => {
+   setMouse(e.touches[0])
+   ray.setFromCamera(mouse, camera)
+   const hits = ray.intersectObjects(fishes, true)
+   if (hits.length) {
+    dragged = hits[0].object
+    while (dragged.parent !== scene) dragged = dragged.parent
+    lastPos.copy(dragged.position)
+   }
+  })
+
+  window.addEventListener('touchmove', (e) => {
+   if (!dragged) return
+   e.preventDefault()
+   setMouse(e.touches[0])
+   ray.setFromCamera(mouse, camera)
+   dragPlane.constant = -dragged.position.z
+   ray.ray.intersectPlane(dragPlane, hitPoint)
+   dragged.userData.vel.copy(hitPoint).sub(lastPos)
+   dragged.position.copy(hitPoint)
+   lastPos.copy(hitPoint)
+  }, { passive: false })
+
+  window.addEventListener('touchend', () => dragged = null)
+
+  let mouseX = 0
+  let mouseY = 0
+
+  function setMouse(e) {
+   mouseX = mouse.x
+   mouseY = mouse.y
+
+   mouse.x = (e.clientX / window.innerWidth) * 2 - 1
+   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1
+  }
+
+  window.addEventListener('mousedown', (e) => {
+   setMouse(e)
+   ray.setFromCamera(mouse, camera)
+   const hits = ray.intersectObjects(fishes, true)
+   if (hits.length) {
+    dragged = hits[0].object
+    while (dragged.parent !== scene) dragged = dragged.parent
+    lastPos.copy(dragged.position)
+   }
+  })
+
+  window.addEventListener('mousemove', (e) => {
+   if (!dragged) return
+   setMouse(e)
+   ray.setFromCamera(mouse, camera)
+   dragPlane.constant = -dragged.position.z
+   ray.ray.intersectPlane(dragPlane, hitPoint)
+   dragged.userData.vel.copy(hitPoint).sub(lastPos)
+   dragged.position.copy(hitPoint)
+   lastPos.copy(hitPoint)
+  })
+
+  window.addEventListener('mouseup', () => dragged = null)
+
+  window.addEventListener('scroll', () => {
+   const max = document.body.scrollHeight - window.innerHeight
+   progress = window.scrollY / max
+   targetCamY = -progress * 60
+   document.getElementById("depthKey").textContent = Math.round(progress * 11000) + "m"
+   document.getElementById("zoneText").textContent = zones[Math.min(9, Math.floor(progress * 10))]
+  })
+
+  window.addEventListener('resize', () => {
+   camera.aspect = window.innerWidth / window.innerHeight
+   camera.updateProjectionMatrix()
+   renderer.setSize(window.innerWidth, window.innerHeight)
+  })
+
+  const shallow = new THREE.Color("#14719e")
+  const deep = new THREE.Color("#01040d")
+
+  const clock = new THREE.Clock()
+
+  function animate() {
+   requestAnimationFrame(animate)
+   const t = clock.getElapsedTime()
+
+   waterUniforms.uTime.value = t
+
+   camera.position.y += (targetCamY - camera.position.y) * 0.06
+   scene.background.copy(shallow.clone().lerp(deep, progress))
+
+   bubbles.forEach(bubble => {
+    bubble.position.y += 0.04
+    if (bubble.position.y > camera.position.y + 13) bubble.position.y = camera.position.y - 15
+   })
+
+   turtle.position.x += 0.025
+   if (turtle.position.x > 19) turtle.position.x = -19
+   turtle.position.y = -8 + Math.sin(t * 1.1) * 0.4
+   flippers.forEach((flipper, i) => {
+    flipper.rotation.x = Math.sin(t * 3.4 + i * 1.6) * 0.55
+   })
+
+   fishes.forEach(fish => {
+    const u = fish.userData
+    u.tail.rotation.y = Math.sin(t * 9 + u.phase) * 0.6
+    if (fish !== dragged) {
+     fish.position.add(u.vel)
+     u.vel.multiplyScalar(0.94)
+     fish.position.x += u.dir * 0.02
+     if (fish.position.x > 16) u.dir = -1
+     if (fish.position.x < -16) u.dir = 1
+     fish.position.y += (u.homeY + Math.sin(t * 1.7 + u.phase) * 0.35 - fish.position.y) * 0.03
+    }
+    fish.rotation.y = u.dir === 1 ? -0.18 : Math.PI + 0.18
+    u.mat.emissiveIntensity = u.glow ? Math.max(0, progress - 0.45) * 2.5 : 0
+   })
+
+   jellies.forEach(jelly => {
+    const u = jelly.userData
+    const pulse = 1 + Math.sin(t * 2.2 + u.phase) * 0.14
+    jelly.scale.set(pulse, 2 - pulse, pulse)
+
+    u.mat.emissiveIntensity = Math.max(0, progress - 0.45) * 2.1
+   })
+
+   whale.position.x += 0.018
+   if (whale.position.x > 40) whale.position.x = -35
+   whale.position.y = -25 + Math.sin(t * 0.55) * 0.7
+   whaleTail.rotation.y = Math.sin(t * 1.5) * 0.35
+
+   kelps.forEach(kelp => {
+    kelp.rotation.z = Math.sin(t * 0.9 + kelp.userData.phase) * 0.09
+    kelp.rotation.x = Math.cos(t * 0.7 + kelp.userData.phase) * 0.05
+   })
+
+   for (let i = cursorBubbles.length - 1; i >= 0; i--) {
+    const bubble = cursorBubbles[i]
+    bubble.position.y += 0.07
+    bubble.userData.life++
+    if (bubble.userData.life > 70) {
+     scene.remove(bubble)
+     cursorBubbles.splice(i, 1)
+    }
+   }
+
+   const schoolCenter = new THREE.Vector3(Math.sin(t * 0.22) * 9, -18 + Math.cos(t * 0.3) * 2.2, -4 + Math.sin(t * 0.18) * 2)
+   school.forEach(mini => {
+    const u = mini.userData
+    const target = schoolCenter.clone().add(u.offset)
+    target.y += Math.sin(t * 2 + u.phase) * 0.25
+    mini.position.lerp(target, 0.08)
+    mini.rotation.z = -Math.PI / 2
+    mini.rotation.y = Math.cos(t * 0.22) > 0 ? 0 : Math.PI
+   }) // got ai to fix this portion after revamping the school of fish outside of animate
+
+   renderer.render(scene, camera)
+  }
+
+  animate()
+ </script>
+</body>
+
+</html>
