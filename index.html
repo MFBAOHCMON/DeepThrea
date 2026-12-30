@@ -631,7 +631,7 @@
     gl_Position = projectionMatrix * viewMatrix * wp;
    }
   `,
-  fragmentShader: `
+    fragmentShader: `
    uniform float uTime;
    uniform float uStrength;
    varying vec3 vWorld;
@@ -706,8 +706,79 @@
   }
 
   const chest = new THREE.Group()
-  const chestWood = new THREE.MeshPhongMaterial({color: "#6b3f22", shininess: 25})
-  const chestGold = new THREE.MeshPhongMaterial({color: "#ffd93d", emissive: "#ffaa00", emissiveIntensity: 0.35, shininess: 160})
+  const chestWood = new THREE.MeshPhongMaterial({ color: "#6b3f22", shininess: 25 })
+  const chestGold = new THREE.MeshPhongMaterial({ color: "#ffd93d", emissive: "#ffaa00", emissiveIntensity: 0.35, shininess: 160 })
+
+  const chestBase = new THREE.Mesh(
+   new THREE.BoxBufferGeometry(3.4, 1.6, 2.2),
+   chestWood
+  )
+  chestBase.position.y = 0.8
+  chest.add(chestBase)
+
+  const chestBand1 = new THREE.Mesh(
+   new THREE.BoxBufferGeometry(0.35, 1.7, 2.3),
+   chestGold
+  )
+  chestBand1.position.set(-1.1, 0.8, 0)
+  chest.add(chestBand1)
+
+  const chestBand2 = chestBand1.clone()
+  chestBand2.position.x = 1.1
+  chest.add(chestBand2)
+
+  const goldPile = new THREE.mesh(
+   new THREE.SphereBufferGeometry(1.35, 22, 16),
+   chestGold
+  )
+  goldPile.scale.set(1.15, 0.42, 0.72)
+  goldPile.position.y = 1.65
+  chest.add(goldPile)
+
+  for (let i = 0; i < 22; i++) {
+   const coin = new THREE.Mesh(
+    new THREE.CylinderBufferGeometry(0.2, 0.2, 0.6, 14),
+    chestGold
+   )
+   coin.position.set((Math.random() - 0.5) * 2.7, 1.72 + Math.random() * 0.35, (Math.random() - 0.5) * 1.5)
+   coin.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3)// ai did pos and rot
+   chest.add(coin)
+  }
+
+  const chestLid = new THREE.Group()
+chestLid.position.set(0, 1.6, -1.1)
+const lidMesh = new THREE.Mesh(
+new THREE.CylinderBufferGeometry(1.12, 1.12, 3.4, 20, 1, false, 0, Math.PI), 
+chestWood)
+lidMesh.rotation.z = Math.PI / 2
+lidMesh.rotation.y = Math.PI / 2
+lidMesh.position.set(0, 0, 1.1)
+chestLid.add(lidMesh)
+
+const lidBand1 = new THREE.Mesh(
+new THREE.BoxBufferGeometry(0.35, 0.18, 2.25), 
+chestGold)
+lidBand1.position.set(-1.1, 0.72, 1.1)
+chestLid.add(lidBand1)
+
+const lidBand2 = lidBand1.clone()
+lidBand2.position.x = 1.1
+chestLid.add(lidBand2)
+
+const lock = new THREE.Mesh(
+new THREE.BoxBufferGeometry(0.55, 0.75, 0.22), 
+chestGold)
+lock.position.set(0, -0.15, 2.18)
+chestLid.add(lock)
+chest.add(chestLid)
+
+const chestLight = new THREE.PointLight("#ffcc33", 0, 20)
+chestLight.position.set(0, 2.6, 1)
+chest.add(chestLight)
+chest.position.set(0, -67.8, 2)
+chest.rotation.y = -0.25
+
+  scene.add(chest)
 
   const mountainMaterial = new THREE.MeshPhongMaterial({ color: "#0d4d73", flatShading: true, shininess: 12 })
   for (let i = 0; i < 18; i++) { // got ai to debug this, i accidentally wrote "let" on the 2nd part instead of "i"
